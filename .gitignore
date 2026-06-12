@@ -1,0 +1,15 @@
+# OMC local working state (contains machine-specific absolute paths)
+.omc/
+
+# macOS junk
+.DS_Store
+
+# Editor / OS
+*.swp
+*~
+
+# Node
+node_modules/
+
+# keel runtime marker
+.keel/

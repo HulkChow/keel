@@ -1,0 +1,48 @@
+{
+  "name": "keel",
+  "version": "0.1.0",
+  "description": "An AI-friendly development workflow that orchestrates a three-phase, cyclic process: Gstack (define direction) -> Superpowers (build code) -> Gstack (acceptance), with a GSD middle layer and Karpathy behavioral rules as cross-cutting guidance.",
+  "license": "MIT",
+  "keywords": [
+    "workflow",
+    "orchestration",
+    "skills",
+    "gstack",
+    "superpowers",
+    "karpathy",
+    "spec-driven",
+    "tdd"
+  ],
+  "bin": {
+    "keel-install": "./scripts/install.sh"
+  },
+  "scripts": {
+    "install:harness": "./scripts/install.sh"
+  },
+  "keel": {
+    "dependsOn": [
+      {
+        "name": "gstack",
+        "role": "management-layer",
+        "via": "setup-script",
+        "git": "https://github.com/garrytan/gstack",
+        "consume": "not a plugin; clone the repo and run its setup. GSTACK_DIR is an optional local override. Skills install to ~/.claude/skills/gstack/"
+      },
+      {
+        "name": "superpowers",
+        "role": "execution-layer",
+        "via": "plugin",
+        "git": "https://github.com/obra/superpowers",
+        "consume": "claude plugin install superpowers@keel (resolved from .claude-plugin/marketplace.json github source). SUPERPOWERS_DIR is an optional local override."
+      },
+      {
+        "name": "andrej-karpathy-skills",
+        "role": "cross-cutting-rules",
+        "via": "vendored",
+        "git": "https://github.com/forrestchang/andrej-karpathy-skills",
+        "license": "MIT",
+        "consume": "vendored in-repo (MIT): skills/karpathy-guidelines/SKILL.md and .cursor/rules/karpathy-guidelines.mdc. No plugin or external source needed; see NOTICE for attribution."
+      }
+    ]
+  }
+}

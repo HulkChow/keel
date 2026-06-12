@@ -1,0 +1,16 @@
+keel
+Copyright (c) 2026 keel
+Licensed under the MIT License (see LICENSE).
+
+This product bundles the following third-party material:
+
+-------------------------------------------------------------------------------
+andrej-karpathy-skills (karpathy-guidelines)
+  Source:  https://github.com/forrestchang/andrej-karpathy-skills
+  License: MIT
+  Vendored into:
+    - skills/karpathy-guidelines/SKILL.md
+    - .cursor/rules/karpathy-guidelines.mdc
+  The four behavioral rules are derived from Andrej Karpathy's observations on
+  LLM coding pitfalls (https://x.com/karpathy/status/2015883857489522876).
+-------------------------------------------------------------------------------

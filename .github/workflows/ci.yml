@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate JSON files
+        run: |
+          for f in package.json .claude-plugin/marketplace.json .claude-plugin/plugin.json .codex-plugin/plugin.json; do
+            echo "checking $f"
+            node -e "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'))" "$f"
+          done
+
+      - name: Validate keel-gsd schema YAML
+        run: |
+          echo "checking schemas/keel-gsd/schema.yaml"
+          ruby -ryaml -e "YAML.safe_load(File.read(ARGV[0]), aliases: true)" schemas/keel-gsd/schema.yaml
+
+      - name: Lint shell scripts
+        run: |
+          sudo apt-get update && sudo apt-get install -y shellcheck
+          bash -n scripts/install.sh
+          shellcheck scripts/install.sh
+
+      - name: Check Node hook syntax
+        run: node --check scripts/hooks/keel-spec-gate.js
+
+      - name: Run spec-gate tests
+        run: node --test test/*.test.js

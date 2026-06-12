@@ -1,0 +1,15 @@
+{
+  "name": "keel",
+  "description": "Marketplace for the keel GSD middle-layer plugin. Prerequisites (gstack, superpowers) are NOT bundled — install them yourself: https://github.com/garrytan/gstack and https://github.com/obra/superpowers. Cross-cutting karpathy rules are vendored in-repo.",
+  "owner": {
+    "name": "keel"
+  },
+  "plugins": [
+    {
+      "name": "keel",
+      "source": "./",
+      "description": "GSD middle-layer orchestrator: the three-phase cyclic workflow (define -> build -> accept) and artifact templates.",
+      "version": "0.1.0"
+    }
+  ]
+}

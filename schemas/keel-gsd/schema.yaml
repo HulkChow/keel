@@ -1,0 +1,131 @@
+name: keel-gsd
+version: 1
+description: >
+  keel GSD middle layer as an OpenSpec workflow. A cycle flows
+  spec -> handoff -> tasks -> (apply = build code) -> acceptance.
+  The DAG sequences artifacts (soft "enabler" state, queryable via
+  `openspec status`); keel's PreToolUse spec-gate enforces the one
+  HARD gate on top — no product code until spec.md is user-approved.
+artifacts:
+  - id: spec
+    generates: spec.md
+    description: Phase 1 — the approved product spec (the cycle's contract)
+    template: spec.md
+    instruction: |
+      PHASE 1 — DEFINE DIRECTION (management layer / gstack).
+
+      Produce a CLEAR PRODUCT SPEC — a problem definition with prioritized
+      core features and design judgment criteria. NOT a solution or an
+      implementation plan. Resist proposing features before the problem
+      is sharp.
+
+      Walk three steps (invoke the gstack skills when present, else inline):
+        1. office-hours — the YC six questions:
+           who is the user (a named persona, not "everyone"); what pain,
+           how acute/frequent; why existing solutions are insufficient;
+           the essential difference; how users find this (distribution);
+           what measurable success looks like.
+        2. CEO review — cut to the vital 20%. The feature you planned to
+           spend the most time on may not matter — cut it. Everything else
+           goes to an explicit out-of-scope list.
+        3. design review (only if there is UI) — write down what counts as
+           good / passing / unacceptable. This becomes the Phase 3 rubric.
+
+      Fill the spec.md template: problem & users, priority-ranked core
+      features, explicit out-of-scope, and design judgment criteria (if UI).
+
+      IRON RULE: this artifact is the contract for everything downstream.
+      keel arms a hard spec-gate (.keel/active) while this is unapproved —
+      product-code edits are blocked until the USER explicitly approves
+      spec.md. Do not proceed to handoff until that sign-off happens.
+    requires: []
+
+  - id: handoff
+    generates: handoff.md
+    description: GSD bridge — translate the approved spec into a build contract
+    template: handoff.md
+    instruction: |
+      GSD BRIDGE — HANDOFF.
+
+      Translate the APPROVED spec into the single source of truth Phase 2
+      builds against. Do not start until spec.md is approved.
+
+      Fill handoff.md:
+      - Goal: one paragraph, restated from the spec's prioritized features.
+      - Complete context: relevant files/modules (path:line — what & why),
+        prior decisions + rationale, domain facts the builder won't infer
+        from code. Give enough that the builder never re-derives intent.
+      - Constraints (non-negotiable): tech/interfaces to preserve, what NOT
+        to touch, perf/security/compatibility.
+      - Acceptance criteria (checkable): each MUST trace to a spec line.
+        State "what done looks like", not "how". These criteria are what
+        Phase 3 acceptance judges against.
+      - Out of scope: carried from the spec.
+
+      Every acceptance criterion must trace back to a line in the spec.
+    requires:
+      - spec
+
+  - id: tasks
+    generates: tasks.md
+    description: Phase 2 plan — ordered, independently verifiable build tasks
+    template: tasks.md
+    instruction: |
+      PHASE 2 — BUILD PLAN (the task breakdown; code is written in `apply`).
+
+      Brainstorm the technical approach first (data structures / interfaces,
+      edge cases, test strategy), then break the work into ordered tasks.
+
+      **Follow the template exactly** — the apply step tracks checkbox state.
+      Each task carries its OWN verification. A task is done ONLY when its
+      verification passes; behavior wrong = not done; never batch completions.
+
+      Per task: what it does (smallest slice), its verification (command /
+      test / observable check), a status checkbox, and an evidence slot to
+      fill when verified. Order tasks by dependency.
+
+      Reference handoff.md for context/constraints and the spec for the
+      acceptance criteria each task ultimately serves.
+    requires:
+      - handoff
+
+  - id: acceptance
+    generates: acceptance.md
+    description: Phase 3 — judge the built implementation against the spec
+    template: acceptance.md
+    instruction: |
+      PHASE 3 — ACCEPTANCE. Run this AFTER `apply` (the code is written and
+      its task verifications pass). Prefer a reviewer who is NOT the builder.
+
+      Judge the implementation against the handoff's acceptance criteria and
+      the spec. Claims need evidence (test output / run / screenshot).
+
+      Fill acceptance.md:
+      - Criteria review vs handoff: each criterion pass/fail WITH evidence.
+      - Scope-creep check: flag ANYTHING built beyond the spec, even good
+        code — decide keep-and-spec-next-cycle vs revert.
+      - Core flow runs end-to-end; edge cases handled.
+      - Design criteria (if UI): good / passing / unacceptable vs Phase 1.
+      - Verdict: accepted (cycle done) or iterate (gaps feed back into the
+        spec or the build next cycle).
+    requires:
+      - tasks
+
+apply:
+  requires: [tasks]
+  tracks: tasks.md
+  instruction: |
+    PHASE 2 — BUILD CODE. The spec is approved (the hard gate is open) and
+    the build plan exists. Now write the product code.
+
+    Execute tasks.md in order. For each task: implement the smallest slice,
+    run its verification, and only then mark it verified-done with evidence.
+    Tests not passing = not done. Behavior wrong = not done. Never batch
+    completions. Build tasks are independent units — they may be dispatched
+    to subagents, but keep authoring and verification in SEPARATE passes:
+    the agent that wrote a module must not be the one that signs it off.
+
+    Apply the Karpathy cross-cutting rules throughout: think before coding,
+    simplicity first, surgical changes, goal-driven execution.
+
+    When every task is verified-done, proceed to the `acceptance` artifact.

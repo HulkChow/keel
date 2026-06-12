@@ -1,0 +1,56 @@
+---
+description: keel three-phase workflow (define -> build -> accept). Apply when starting a new feature/idea, building it, or accepting/QAing it.
+alwaysApply: false
+---
+
+# keel workflow (Cursor)
+
+This project uses a three-phase, cyclic development workflow. Do not open the
+editor and start coding first. Walk the phases in order.
+
+## Phase 1 — Define direction (management layer)
+1. **office-hours** — run the YC six questions: who is the user, what is the
+   pain, why are existing solutions insufficient, what is your essential
+   difference. Output: a clear *problem definition*, not a solution.
+2. **CEO review** — pressure-test the draft plan. The feature you planned to
+   spend the most time on may not matter. Cut it. Concentrate on the 20% that
+   decides product value.
+3. **design review** (if there is UI) — establish judgment criteria: what counts
+   as good / passing / unacceptable design. These criteria keep execution on track.
+
+**Artifact:** a clear product spec — core feature list, priority ranking, design
+judgment criteria. Written to `openspec/changes/<slug>/spec.md` (template via
+`openspec instructions spec --schema keel-gsd`); with no `openspec` CLI, use
+`docs/keel/<YYYY-MM-DD>-<slug>/spec.md` from `templates/spec.md`.
+
+## Phase 2 — Build code (execution layer)
+1. **brainstorming** — walk the technical approach: data structures, edge cases,
+   test strategy. ("how", not "why".)
+2. **coding + verification-before-completion** — after each module: verify, then
+   mark done. Tests not passing = not done. Behavior wrong = not done.
+3. **systematic-debugging** — on any bug: find root cause first, then fix, then
+   verify. No fixes without investigation.
+
+**Artifact:** verified, test-covered code. Build tasks tracked in
+`openspec/changes/<slug>/tasks.md` (template via `openspec instructions tasks --schema
+keel-gsd`); with no `openspec` CLI, use `docs/keel/<YYYY-MM-DD>-<slug>/tasks.md` from
+`templates/tasks.md`.
+
+## Phase 3 — Acceptance (back to management layer)
+Review with CEO + QA eyes:
+- Does the implementation match the spec?
+- Was anything built beyond the spec? (very common — engineers like to "add a
+  little extra".) Flag it.
+- Does the core flow work? Are edge cases handled?
+
+**Artifact:** acceptance record. Written to `openspec/changes/<slug>/acceptance.md`
+(template via `openspec instructions acceptance --schema keel-gsd`); with no `openspec`
+CLI, use `docs/keel/<YYYY-MM-DD>-<slug>/acceptance.md` from `templates/acceptance.md`.
+
+## Cross-cutting rules
+The Karpathy guidelines (Think Before Coding, Simplicity First, Surgical Changes,
+Goal-Driven Execution) apply in every phase. See `.cursor/rules/karpathy-guidelines.mdc`
+(install the andrej-karpathy-skills dependency).
+
+## Iterate
+Acceptance feeds back into Phase 1. The loop repeats until the spec is met.

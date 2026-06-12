@@ -1,0 +1,21 @@
+{
+  "name": "keel",
+  "version": "0.1.0",
+  "description": "GSD middle-layer orchestrator: a three-phase cyclic workflow (define -> build -> accept) across the gstack management layer and superpowers execution layer.",
+  "license": "MIT",
+  "keywords": [
+    "orchestration",
+    "workflow",
+    "spec-driven",
+    "tdd",
+    "gsd"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Keel",
+    "shortDescription": "Three-phase dev workflow: define -> build -> accept",
+    "longDescription": "Drives a cyclic workflow that pairs the gstack management layer (office-hours, CEO review, design review, QA) with the superpowers execution layer (brainstorming, TDD, verification, debugging), connected by a GSD middle layer that produces spec, tasks, and acceptance artifacts.",
+    "developerName": "keel",
+    "category": "Coding"
+  }
+}
