@@ -33,6 +33,29 @@ While `.keel/active` exists, the PreToolUse spec-gate blocks edits to product co
 (specs/docs/templates and `openspec/` stay allowed), so you cannot skip ahead to
 building. The marker is removed at the Gate below once the user approves the spec.
 
+### Step 0a — optional worktree isolation (opt-in, git repos only)
+
+Concurrent cycles in one working tree collide: they share a single `.keel/active`
+marker and land unreviewed code in the operator's main tree. A dedicated git worktree
+per cycle fixes this. It is **opt-in** and only offered inside a git repo:
+
+```bash
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 && echo "git repo" || echo "not git"
+```
+
+- **Inside a git repo:** ASK the operator (e.g. via `AskUserQuestion`) — *"isolate this
+  cycle in a worktree?"*. If **yes** and superpowers is available, delegate the git
+  mechanics to `Skill(skill: "using-git-worktrees")` to create a worktree on a
+  slug-derived branch **`keel/<slug>`**, then run the **rest of the cycle inside that
+  worktree** — the `.keel/active` marker, `spec.md`, handoff, tasks, build, and
+  acceptance are all created there, so the spec-gate scopes to that tree.
+- **Opt out, OR not a git repo, OR superpowers unavailable:** proceed exactly as above
+  (in-place, no worktree, no branch). Do **not** prompt outside a git repo. The default
+  flow is unchanged — an operator who does nothing new sees no difference.
+
+Do not re-implement git here — `using-git-worktrees` owns worktree/branch creation.
+Teardown happens at cycle close (see Phase 3, `phase-accept`).
+
 ## Step 1 — office-hours (problem definition)
 
 Invoke `/office-hours` if gstack is installed; otherwise run the YC six questions inline:
@@ -90,3 +113,7 @@ rm -f .keel/active
 
 If the user requests changes instead of approving, leave the marker in place and iterate
 on the spec.
+
+(If this cycle was opened in worktree mode at Step 0a, the worktree and its `keel/<slug>`
+branch are **not** removed here — they are torn down at cycle close in Phase 3,
+`phase-accept`.)

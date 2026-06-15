@@ -23,6 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Optional **git-worktree-per-cycle isolation** (opt-in). `phase-define` Step 0a now
+  detects a git repo and asks whether to run the cycle inside a dedicated worktree on a
+  slug-derived branch (`keel/<slug>`); the worktree, `.keel/active` marker, and artifacts
+  are created together and torn down at cycle close in `phase-accept`. Git mechanics are
+  delegated to superpowers' `using-git-worktrees`. The default is unchanged: opt-out,
+  non-git, or no-superpowers runs in-place exactly as before, with no new hard dependency.
 - Behavioural test for `scripts/hooks/keel-spec-gate.js`
   (`test/keel-spec-gate.test.js`, dependency-free `node:test`).
 - CI now validates the `keel-gsd` schema YAML and runs the spec-gate test.

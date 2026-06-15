@@ -98,6 +98,16 @@ openspec status --change <slug> --schema keel-gsd --json
 openspec instructions <artifact> --change <slug> --schema keel-gsd --json
 ```
 
+### Optional worktree isolation
+
+A cycle may optionally run inside a **dedicated git worktree** on a slug-derived branch
+(`keel/<slug>`). This is **opt-in**, offered by `phase-define` at Step 0a only when the
+cwd is a git repo; the git mechanics are delegated to superpowers'
+`using-git-worktrees`. In worktree mode the `.keel/active` marker and all artifacts live
+inside the worktree, so concurrent cycles no longer collide. The worktree is torn down at
+cycle close in `phase-accept`. The default remains in-place (no worktree, no branch) when
+the operator opts out, the cwd is not a git repo, or superpowers is unavailable.
+
 ## The loop
 
 First, **open the cycle as an OpenSpec change** (once, at the start):
@@ -115,6 +125,8 @@ its artifact under `openspec/changes/<slug>/`.
 
 1. **Phase 1 — Define direction** → `Skill(skill: "phase-define")`.
    Writes `spec` (and arms `.keel/active`). Output: an approved `spec.md`.
+   At Step 0a it may, if opted in inside a git repo, run the cycle in a dedicated
+   worktree on branch `keel/<slug>` (delegated to `using-git-worktrees`).
    **Stop and get the user's approval before continuing** — approval removes `.keel/active`.
 2. **GSD bridge — Handoff** → `Skill(skill: "gsd-handoff")`.
    Writes `handoff` (context + constraints + acceptance criteria) once `spec` is `done`.
@@ -122,6 +134,7 @@ its artifact under `openspec/changes/<slug>/`.
    Writes `tasks`, then runs the `apply` step: verified, test-covered code.
 4. **Phase 3 — Acceptance** → `Skill(skill: "phase-accept")`.
    Writes `acceptance`. Reviews implementation against the spec; flags scope creep.
+   On an accepted verdict, tears down the cycle worktree (if any) and clears `.keel/active`.
 5. **Iterate** — acceptance feeds back into Phase 1. Repeat until the spec is met.
 
 ## How to invoke the underlying skills

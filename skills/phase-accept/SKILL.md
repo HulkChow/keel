@@ -52,3 +52,16 @@ Record in `acceptance.md`:
 - **Accepted** — spec met, no unflagged scope creep, core flow + edge cases pass. Cycle done.
 - **Iterate** — list the gaps. These feed back into **Phase 1** (refine the spec) or
   **Phase 2** (fix the build). Repeat the loop until the spec is met.
+
+## Cycle close — teardown
+
+Only applies if the cycle was opened in **worktree mode** (Phase 1, Step 0a). In the
+default in-place flow there is nothing extra to tear down.
+
+- **Accepted:** finish the worktree — merge or hand the `keel/<slug>` branch back to the
+  operator, delegating the git mechanics to `Skill(skill: "using-git-worktrees")` — and
+  clear the cycle's `.keel/active` marker.
+- **Iterate / aborted:** leave the worktree and branch in place; the marker and worktree
+  are the operator's to keep or remove while the cycle is still in flight.
+
+Do not re-implement git here — `using-git-worktrees` owns worktree/branch removal.
